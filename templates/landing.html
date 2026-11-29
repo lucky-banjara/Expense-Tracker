@@ -26,7 +26,7 @@
 
     <div class="lp-hero-actions">
         <a href="{{ url_for('register') }}" class="lp-hero-btn">Create free account</a>
-        <a href="#how-it-works" class="lp-hero-btn">See how it works</a>
+        <a href="#how-it-works" class="lp-hero-btn" id="video-modal-open" aria-haspopup="dialog">See how it works</a>
     </div>
 
     <div class="lp-preview">
@@ -99,4 +99,67 @@
     </div>
 </section>
 
+<dialog class="lp-modal" id="video-modal" aria-labelledby="video-modal-title">
+    <div class="lp-modal-content">
+        <div class="lp-modal-header">
+            <h2 class="lp-modal-title" id="video-modal-title">How Spendly works</h2>
+            <button type="button" class="lp-modal-close" aria-label="Close video">&times;</button>
+        </div>
+        <!-- Placeholder video: replace the ID at the end of this URL -->
+        <div class="lp-modal-video" data-video-url="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"></div>
+    </div>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var openButton = document.getElementById('video-modal-open');
+    var modal = document.getElementById('video-modal');
+    var closeButton = modal.querySelector('.lp-modal-close');
+    var frame = modal.querySelector('.lp-modal-video');
+
+    openButton.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        var video = document.createElement('iframe');
+        video.src = frame.dataset.videoUrl;
+        video.title = 'How Spendly works';
+        video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        video.allowFullscreen = true;
+        video.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.replaceChildren(video);
+
+        modal.showModal();
+    });
+
+    // Removing the iframe stops playback.
+    function stopVideo() {
+        frame.replaceChildren();
+    }
+
+    function closeModal() {
+        modal.close();
+        stopVideo();
+    }
+
+    closeButton.addEventListener('click', closeModal);
+
+    // A click whose target is the dialog itself landed on the backdrop.
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Covers the Escape key. The event can arrive late, so ignore it
+    // if the modal has already been reopened.
+    modal.addEventListener('close', function () {
+        if (!modal.open) {
+            stopVideo();
+        }
+    });
+})();
+</script>
 {% endblock %}
