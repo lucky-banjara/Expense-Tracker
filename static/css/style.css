@@ -518,6 +518,13 @@ a { color: inherit; text-decoration: none; }
 
 .legal-inner ul { padding-left: 1.25rem; }
 
+.legal-inner a {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.legal-inner a:hover { text-decoration: underline; }
+
 /* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
