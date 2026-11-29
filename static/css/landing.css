@@ -1,0 +1,197 @@
+/* ------------------------------------------------------------------ */
+/* Landing hero                                                        */
+/* ------------------------------------------------------------------ */
+
+.lp-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 54px 1rem 53px;
+    background: #fff;
+    text-align: center;
+}
+
+.lp-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 29px;
+    padding: 0 16px;
+    background: #e7f5ef;
+    border: 1px solid #bcdfd0;
+    border-radius: 999px;
+    color: #2f6b53;
+    font-size: 13.25px;
+    font-weight: 500;
+}
+
+.lp-hero-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4a9d79;
+}
+
+.lp-hero-title {
+    margin-top: 31px;
+    color: #111;
+    font-size: 49px;
+    font-weight: 600;
+    line-height: 56px;
+    letter-spacing: -0.025em;
+}
+
+.lp-hero-title span {
+    display: block;
+    color: #4a9d79;
+}
+
+.lp-hero-subtitle {
+    margin-top: 21px;
+    color: #666;
+    font-size: 18px;
+    line-height: 29px;
+}
+
+.lp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 13px;
+    margin-top: 36px;
+}
+
+.lp-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 177px;
+    height: 44px;
+    padding: 0 26px;
+    background: #111;
+    border-radius: 11px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.lp-hero-btn:first-child { min-width: 203px; }
+.lp-hero-btn:hover { background: #333; }
+
+/* ------------------------------------------------------------------ */
+/* Dashboard preview                                                   */
+/* ------------------------------------------------------------------ */
+
+.lp-preview {
+    width: 100%;
+    max-width: 667px;
+    margin-top: 49px;
+    padding: 17px 18px 18px;
+    background: #f7f7f5;
+    border: 1px solid #e2e1dc;
+    border-radius: 16px;
+    text-align: left;
+}
+
+.lp-preview-dots {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 15px;
+}
+
+.lp-preview-dots span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #e59a99;
+}
+
+.lp-preview-dots span:nth-child(2) { background: #f0c97e; }
+.lp-preview-dots span:nth-child(3) { background: #abdfca; }
+
+.lp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.lp-stat,
+.lp-bars {
+    background: #fff;
+    border: 1px solid #e2e1dc;
+    border-radius: 11px;
+}
+
+.lp-stat {
+    height: 102px;
+    padding: 14px 17px;
+}
+
+.lp-stat-label {
+    color: #999;
+    font-size: 12.5px;
+    line-height: 18px;
+}
+
+.lp-stat-value {
+    margin-top: 3px;
+    color: #111;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 30px;
+}
+
+.lp-stat-note {
+    margin-top: 1px;
+    color: #a8a8a8;
+    font-size: 12.5px;
+    line-height: 18px;
+}
+
+.lp-stat-note-up { color: #d4544f; }
+.lp-stat-note-good { color: #4a9d79; }
+
+.lp-bars {
+    margin-top: 12px;
+    padding: 10px 17px;
+}
+
+.lp-bar-row {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    align-items: center;
+    gap: 9px;
+    height: 27.7px;
+    color: #666;
+    font-size: 13.25px;
+}
+
+.lp-bar-row > span { text-align: center; }
+
+.lp-bar-track {
+    height: 9px;
+    background: #f0efea;
+    border-radius: 999px;
+}
+
+.lp-bar {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.lp-bar-food   { width: 72%; background: #e5a345; }
+.lp-bar-travel { width: 48%; background: #4f87d7; }
+.lp-bar-bills  { width: 38%; background: #8276d5; }
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+    .lp-hero-title { font-size: 36px; line-height: 42px; }
+    .lp-hero-subtitle { font-size: 16px; line-height: 26px; }
+    .lp-hero-subtitle br { display: none; }
+    .lp-preview { padding: 14px 12px; }
+    .lp-stats { grid-template-columns: 1fr; }
+}
