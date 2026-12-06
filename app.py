@@ -1,6 +1,8 @@
-from flask import Flask, render_template
+import sqlite3
 
-from database.db import get_db, init_db, seed_db
+from flask import Flask, redirect, render_template, request, url_for
+
+from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 
 app = Flask(__name__)
 
@@ -18,9 +20,46 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+def _validate_registration(name, email, password, confirm_password):
+    """Return an error message for invalid registration input, else None."""
+    if not name:
+        return "Name is required."
+    if not email:
+        return "Email is required."
+    local, sep, domain = email.partition("@")
+    if not (sep and local and domain):
+        return "Enter a valid email address."
+    if len(password) < 8:
+        return "Password must be at least 8 characters."
+    if password != confirm_password:
+        return "Passwords do not match."
+    return None
+
+
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    error = _validate_registration(name, email, password, confirm_password)
+    if error is None and get_user_by_email(email) is not None:
+        error = "An account with that email already exists."
+    if error is None:
+        try:
+            create_user(name, email, password)
+        except sqlite3.IntegrityError:
+            error = "An account with that email already exists."
+
+    if error:
+        return render_template(
+            "register.html", error=error, name=name, email=email
+        ), 400
+    return redirect(url_for("login"))
 
 
 @app.route("/login")
