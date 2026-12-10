@@ -19,6 +19,22 @@
     --border: #e4e1da;
     --border-soft: #eeebe4;
 
+    /* Expense category colours (text / tint pairs) */
+    --cat-food: var(--accent);
+    --cat-food-light: var(--accent-light);
+    --cat-transport: #1f5f8b;
+    --cat-transport-light: #e6f0f7;
+    --cat-bills: var(--danger);
+    --cat-bills-light: var(--danger-light);
+    --cat-health: #2a7a6f;
+    --cat-health-light: #e3f3f0;
+    --cat-entertainment: #6b3fa0;
+    --cat-entertainment-light: #f0e9f8;
+    --cat-shopping: var(--accent-2);
+    --cat-shopping-light: var(--accent-2-light);
+    --cat-other: var(--ink-muted);
+    --cat-other-light: var(--paper-warm);
+
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'DM Sans', system-ui, sans-serif;
 
@@ -112,6 +128,32 @@ a { color: inherit; text-decoration: none; }
 }
 
 .nav-cta:hover { background: var(--accent) !important; }
+
+.nav-user {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ */
+/* Category badges (shared across expense pages)                       */
+/* ------------------------------------------------------------------ */
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.badge-food          { color: var(--cat-food);          background: var(--cat-food-light); }
+.badge-transport     { color: var(--cat-transport);     background: var(--cat-transport-light); }
+.badge-bills         { color: var(--cat-bills);         background: var(--cat-bills-light); }
+.badge-health        { color: var(--cat-health);        background: var(--cat-health-light); }
+.badge-entertainment { color: var(--cat-entertainment); background: var(--cat-entertainment-light); }
+.badge-shopping      { color: var(--cat-shopping);      background: var(--cat-shopping-light); }
+.badge-other         { color: var(--cat-other);         background: var(--cat-other-light); }
 
 /* ------------------------------------------------------------------ */
 /* Main                                                                */
