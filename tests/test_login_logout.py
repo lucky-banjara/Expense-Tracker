@@ -24,11 +24,11 @@ def test_get_login_renders_form(client):
     assert b'name="email"' in resp.data
 
 
-def test_login_success_redirects_to_homepage(client):
+def test_login_success_redirects_to_profile(client):
     user_id = make_user()
     resp = login(client)
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
     assert "session=" in resp.headers.get("Set-Cookie", "")
     assert session_user_id(client) == user_id
 
@@ -77,7 +77,7 @@ def test_login_page_redirects_when_logged_in(client):
     login(client)
     resp = client.get("/login")
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
 
 
 def test_logout_clears_session(client):
@@ -130,7 +130,7 @@ def test_register_then_login(client):
     )
     resp = login(client, "asha@example.com", "password123")
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
 
 
 def test_register_page_redirects_when_logged_in(client):
@@ -138,7 +138,7 @@ def test_register_page_redirects_when_logged_in(client):
     login(client)
     resp = client.get("/register")
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
 
 
 def test_register_post_blocked_when_logged_in(client, user_rows):
@@ -154,5 +154,5 @@ def test_register_post_blocked_when_logged_in(client, user_rows):
         },
     )
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
     assert user_rows("other@example.com") == []

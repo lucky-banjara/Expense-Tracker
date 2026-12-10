@@ -1,0 +1,270 @@
+/* ------------------------------------------------------------------ */
+/* Profile page                                                        */
+/* ------------------------------------------------------------------ */
+
+.pf-page {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.pf-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+/* --- Top row: user card + stats ----------------------------------- */
+
+.pf-top {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 2fr;
+    gap: 1.5rem;
+}
+
+.pf-user {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.pf-avatar {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+}
+
+.pf-user-info { min-width: 0; }
+
+.pf-name {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.2;
+}
+
+.pf-email {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.pf-meta {
+    margin-top: 0.35rem;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+}
+
+.pf-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.pf-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.pf-stat-label {
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.pf-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--ink);
+    line-height: 1.2;
+}
+
+/* --- Sections ----------------------------------------------------- */
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.pf-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.pf-section-title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--ink);
+}
+
+.pf-add {
+    padding: 0.5rem 1.1rem;
+    font-size: 0.85rem;
+}
+
+.pf-empty {
+    color: var(--ink-muted);
+    padding: 2rem 0;
+    text-align: center;
+}
+
+/* --- Transactions table ------------------------------------------- */
+
+.pf-table-wrap { overflow-x: auto; }
+
+.pf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.pf-table th {
+    text-align: left;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.pf-table td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--ink-soft);
+}
+
+.pf-table tbody tr:last-child td { border-bottom: none; }
+
+.pf-table th:first-child,
+.pf-table td:first-child { padding-left: 0; }
+
+.pf-table th:last-child,
+.pf-table td:last-child { padding-right: 0; }
+
+.pf-date {
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.pf-table .pf-amount {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pf-table td.pf-amount {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+/* --- Category breakdown ------------------------------------------- */
+
+.pf-breakdown {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pf-breakdown-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+}
+
+.pf-breakdown-amount {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.pf-breakdown-percent {
+    margin-left: 0.35rem;
+    color: var(--ink-muted);
+    font-weight: 400;
+}
+
+.pf-bar {
+    --bar-color: var(--ink-muted);
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 8px;
+    border: none;
+    border-radius: 999px;
+    background: var(--paper-warm);
+    overflow: hidden;
+}
+
+.pf-bar::-webkit-progress-bar {
+    background: var(--paper-warm);
+    border-radius: 999px;
+}
+
+.pf-bar::-webkit-progress-value {
+    background: var(--bar-color);
+    border-radius: 999px;
+}
+
+.pf-bar::-moz-progress-bar {
+    background: var(--bar-color);
+    border-radius: 999px;
+}
+
+.pf-bar-food          { --bar-color: var(--cat-food); }
+.pf-bar-transport     { --bar-color: var(--cat-transport); }
+.pf-bar-bills         { --bar-color: var(--cat-bills); }
+.pf-bar-health        { --bar-color: var(--cat-health); }
+.pf-bar-entertainment { --bar-color: var(--cat-entertainment); }
+.pf-bar-shopping      { --bar-color: var(--cat-shopping); }
+.pf-bar-other         { --bar-color: var(--cat-other); }
+
+/* --- Responsive --------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .pf-top,
+    .pf-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .pf-page { padding: 1.5rem 1rem 3rem; }
+
+    .pf-stats { grid-template-columns: 1fr; gap: 1rem; }
+
+    .pf-card { padding: 1.25rem; }
+
+    .pf-table td { padding: 0.7rem 0.5rem; }
+
+    .pf-section-header { flex-wrap: wrap; }
+}

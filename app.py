@@ -68,7 +68,7 @@ def _is_logged_in():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if _is_logged_in():
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("register.html")
@@ -98,7 +98,7 @@ def register():
 def login():
     if request.method == "GET":
         if _is_logged_in():
-            return redirect(url_for("landing"))
+            return redirect(url_for("profile"))
         return render_template("login.html")
 
     email = request.form.get("email", "").strip().lower()
@@ -112,7 +112,7 @@ def login():
 
     session.clear()
     session["user_id"] = user["id"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
@@ -132,12 +132,71 @@ def privacy():
 
 
 # ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
+# Profile placeholder data (Step 4) — replaced by real queries in     #
+# Step 5. Pure Python: no database access here.                       #
 # ------------------------------------------------------------------ #
+
+PROFILE_USER = {
+    "name": "Demo User",
+    "email": "demo@spendly.com",
+    "member_since": "January 2026",
+    "initials": "DU",
+}
+
+PROFILE_TRANSACTIONS = [
+    {"date": "2026-12-09", "description": "Groceries", "category": "Food", "amount": 1240.00},
+    {"date": "2026-12-08", "description": "Electricity bill", "category": "Bills", "amount": 2150.00},
+    {"date": "2026-12-06", "description": "New shoes", "category": "Shopping", "amount": 1800.00},
+    {"date": "2026-12-05", "description": "Movie tickets", "category": "Entertainment", "amount": 600.00},
+    {"date": "2026-12-04", "description": "Metro card top-up", "category": "Transport", "amount": 500.00},
+    {"date": "2026-12-03", "description": "Pharmacy", "category": "Health", "amount": 380.00},
+    {"date": "2026-12-01", "description": "Dinner out", "category": "Food", "amount": 960.00},
+]
+
+
+def _summarise(transactions):
+    """Return (stats, breakdown) computed from a list of transaction dicts."""
+    totals = {}
+    for txn in transactions:
+        totals[txn["category"]] = totals.get(txn["category"], 0) + txn["amount"]
+
+    grand_total = sum(totals.values())
+    breakdown = [
+        {
+            "category": category,
+            "total": total,
+            "percent": round(total / grand_total * 100) if grand_total else 0,
+        }
+        for category, total in sorted(
+            totals.items(), key=lambda item: item[1], reverse=True
+        )
+    ]
+    stats = {
+        "total": grand_total,
+        "count": len(transactions),
+        "top_category": breakdown[0]["category"] if breakdown else "—",
+    }
+    return stats, breakdown
+
 
 @app.route("/profile")
 def profile():
-    return "Profile page — coming in Step 4"
+    if not _is_logged_in():
+        return redirect(url_for("login"))
+
+    stats, breakdown = _summarise(PROFILE_TRANSACTIONS)
+    return render_template(
+        "profile.html",
+        user=PROFILE_USER,
+        stats=stats,
+        transactions=PROFILE_TRANSACTIONS,
+        breakdown=breakdown,
+    )
+
+
+# ------------------------------------------------------------------ #
+# Placeholder routes — students will implement these                  #
+# ------------------------------------------------------------------ #
 
 
 @app.route("/expenses/add")
