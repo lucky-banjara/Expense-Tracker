@@ -1,7 +1,7 @@
 """SQLite data layer for Spendly: connection, schema and development seed data."""
 
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
@@ -145,3 +145,136 @@ def create_user(name, email, password):
         return cursor.lastrowid
     finally:
         conn.close()
+
+
+def get_user_profile(user_id):
+    """Return the profile card data for a user, or None if there is none.
+
+    Keys: name, email, member_since ("Month YYYY"), initials.
+    """
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        return None
+
+    created = datetime.strptime(row["created_at"], "%Y-%m-%d %H:%M:%S")
+    initials = "".join(word[0] for word in row["name"].split()[:2]).upper()
+    return {
+        "name": row["name"],
+        "email": row["email"],
+        "member_since": created.strftime("%B %Y"),
+        "initials": initials,
+    }
+
+
+# === BEGIN SECTION: summary-stats ===
+def get_summary_stats(user_id):
+    """Return total_spent, transaction_count and top_category for a user.
+
+    A user with no expenses gets zeros and "—" as the top category.
+    """
+    conn = get_db()
+    try:
+        totals = conn.execute(
+            """
+            SELECT COALESCE(SUM(amount), 0) AS total_spent,
+                   COUNT(*) AS transaction_count
+            FROM expenses
+            WHERE user_id = ?
+            """,
+            (user_id,),
+        ).fetchone()
+        top = conn.execute(
+            """
+            SELECT category
+            FROM expenses
+            WHERE user_id = ?
+            GROUP BY category
+            ORDER BY SUM(amount) DESC, category ASC
+            LIMIT 1
+            """,
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if totals["transaction_count"] == 0:
+        return {"total_spent": 0, "transaction_count": 0, "top_category": "—"}
+
+    return {
+        "total_spent": round(float(totals["total_spent"]), 2),
+        "transaction_count": totals["transaction_count"],
+        "top_category": top["category"],
+    }
+# === END SECTION: summary-stats ===
+
+
+# === BEGIN SECTION: recent-transactions ===
+def get_recent_transactions(user_id, limit=10):
+    """Return the user's newest expenses, newest date first.
+
+    Each item is a dict with date, description, category and amount.
+    """
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT date, description, category, amount FROM expenses "
+            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit),
+        ).fetchall()
+    finally:
+        conn.close()
+    return [
+        {
+            "date": row[0],
+            "description": row[1],
+            "category": row[2],
+            "amount": round(float(row[3]), 2),
+        }
+        for row in rows
+    ]
+# === END SECTION: recent-transactions ===
+
+
+# === BEGIN SECTION: category-breakdown ===
+def get_category_breakdown(user_id):
+    """Return per-category totals, largest first.
+
+    Each item is a dict with name, amount and pct. pct values are integers
+    that sum to 100; the largest category absorbs any rounding remainder.
+    """
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            """
+            SELECT category, SUM(amount) AS total
+            FROM expenses
+            WHERE user_id = ?
+            GROUP BY category
+            ORDER BY SUM(amount) DESC, category ASC
+            """,
+            (user_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    grand_total = sum(row[1] for row in rows)
+    if not rows or grand_total <= 0:
+        return []
+
+    breakdown = []
+    for row in rows:
+        amount = round(float(row[1]), 2)
+        pct = int(round(amount / grand_total * 100))
+        breakdown.append({"name": row[0], "amount": amount, "pct": pct})
+
+    breakdown[0]["pct"] += 100 - sum(item["pct"] for item in breakdown)
+    return breakdown
+# === END SECTION: category-breakdown ===

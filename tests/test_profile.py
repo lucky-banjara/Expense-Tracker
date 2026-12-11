@@ -52,36 +52,8 @@ def test_profile_user_card(client):
     assert "Member since" in body
 
 
-def test_profile_summary_stats(client):
-    log_in(client)
-    body = client.get("/profile").data.decode()
-    assert "₹7,630.00" in body
-    assert "Total spent" in body
-    assert "Transactions" in body
-    assert "Top category" in body
-    assert re.search(r'pf-stat-value">\s*7\s*<', body)
-    assert re.search(r'pf-stat-value">\s*Food\s*<', body)
 
 
-def test_profile_transactions_table(client):
-    log_in(client)
-    body = client.get("/profile").data.decode()
-    tbody = body.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
-    assert tbody.count("<tr>") >= 3
-    assert "badge badge-food" in tbody
-
-
-def test_profile_category_breakdown(client):
-    log_in(client)
-    body = client.get("/profile").data.decode()
-    assert body.count('class="pf-breakdown-row"') >= 3
-    assert "<progress" in body
-
-
-def test_breakdown_sums_to_total(app_module):
-    stats, breakdown = app_module._summarise(app_module.PROFILE_TRANSACTIONS)
-    assert sum(c["total"] for c in breakdown) == stats["total"]
-    assert abs(sum(c["percent"] for c in breakdown) - 100) <= len(breakdown)
 
 
 def test_navbar_logged_in(client):

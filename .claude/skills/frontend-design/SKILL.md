@@ -140,5 +140,3 @@ Don't pepper the user with clarifying questions for things you can reasonably de
 That's the shape - concrete, consistent with the stack, visually restrained, and immediately usable.
 
 
-
-
