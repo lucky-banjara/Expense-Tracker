@@ -6,9 +6,12 @@ from werkzeug.security import check_password_hash
 
 from database.db import (
     create_user,
-    get_db,
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
     get_user_by_email,
     get_user_by_id,
+    get_user_profile,
     init_db,
     seed_db,
 )
@@ -131,66 +134,18 @@ def privacy():
     return render_template("privacy.html")
 
 
-# ------------------------------------------------------------------ #
-# Profile placeholder data (Step 4) — replaced by real queries in     #
-# Step 5. Pure Python: no database access here.                       #
-# ------------------------------------------------------------------ #
-
-PROFILE_USER = {
-    "name": "Demo User",
-    "email": "demo@spendly.com",
-    "member_since": "January 2026",
-    "initials": "DU",
-}
-
-PROFILE_TRANSACTIONS = [
-    {"date": "2026-12-09", "description": "Groceries", "category": "Food", "amount": 1240.00},
-    {"date": "2026-12-08", "description": "Electricity bill", "category": "Bills", "amount": 2150.00},
-    {"date": "2026-12-06", "description": "New shoes", "category": "Shopping", "amount": 1800.00},
-    {"date": "2026-12-05", "description": "Movie tickets", "category": "Entertainment", "amount": 600.00},
-    {"date": "2026-12-04", "description": "Metro card top-up", "category": "Transport", "amount": 500.00},
-    {"date": "2026-12-03", "description": "Pharmacy", "category": "Health", "amount": 380.00},
-    {"date": "2026-12-01", "description": "Dinner out", "category": "Food", "amount": 960.00},
-]
-
-
-def _summarise(transactions):
-    """Return (stats, breakdown) computed from a list of transaction dicts."""
-    totals = {}
-    for txn in transactions:
-        totals[txn["category"]] = totals.get(txn["category"], 0) + txn["amount"]
-
-    grand_total = sum(totals.values())
-    breakdown = [
-        {
-            "category": category,
-            "total": total,
-            "percent": round(total / grand_total * 100) if grand_total else 0,
-        }
-        for category, total in sorted(
-            totals.items(), key=lambda item: item[1], reverse=True
-        )
-    ]
-    stats = {
-        "total": grand_total,
-        "count": len(transactions),
-        "top_category": breakdown[0]["category"] if breakdown else "—",
-    }
-    return stats, breakdown
-
-
 @app.route("/profile")
 def profile():
     if not _is_logged_in():
         return redirect(url_for("login"))
 
-    stats, breakdown = _summarise(PROFILE_TRANSACTIONS)
+    user_id = session["user_id"]
     return render_template(
         "profile.html",
-        user=PROFILE_USER,
-        stats=stats,
-        transactions=PROFILE_TRANSACTIONS,
-        breakdown=breakdown,
+        user=get_user_profile(user_id),
+        stats=get_summary_stats(user_id),
+        transactions=get_recent_transactions(user_id),
+        breakdown=get_category_breakdown(user_id),
     )
 
 

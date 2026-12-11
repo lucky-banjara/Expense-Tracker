@@ -99,7 +99,7 @@ pytest -s
 | `GET /login` | Implemented — renders `login.html` |
 | `POST /login` | Implemented — verifies credentials, starts session, redirects to profile |
 | `GET /logout` | Implemented — clears session, redirects to landing |
-| `GET /profile` | Implemented — login required; renders `profile.html` with hardcoded data (real data in Step 5) |
+| `GET /profile` | Implemented — login required; renders `profile.html` with the user's real data from `database/db.py` (Step 5) |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -115,6 +115,6 @@ pytest -s
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` is currently empty** — do not assume helpers exist until the step that implements them
+- **`database/db.py` helpers** — check what exists before adding one: `get_user_by_id()` (auth/navbar) and `get_user_profile()` (profile card) are different functions with different return shapes
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this
