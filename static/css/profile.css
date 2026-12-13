@@ -96,6 +96,52 @@
     line-height: 1.2;
 }
 
+/* --- Date filter -------------------------------------------------- */
+
+.pf-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.pf-filter .form-group {
+    flex: 0 1 200px;
+    margin-bottom: 0;
+}
+
+.pf-filter .form-input { min-width: 0; }
+
+.pf-filter .btn-primary,
+.pf-filter .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.7rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-family: var(--font-body);
+    cursor: pointer;
+}
+
+.pf-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.pf-filter .pf-presets .btn-ghost[aria-current] {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.pf-filter-error {
+    flex-basis: 100%;
+    margin-bottom: 0;
+}
+
 /* --- Sections ----------------------------------------------------- */
 
 .pf-grid {
@@ -263,6 +309,12 @@
     .pf-stats { grid-template-columns: 1fr; gap: 1rem; }
 
     .pf-card { padding: 1.25rem; }
+
+    .pf-filter { flex-direction: column; align-items: stretch; }
+
+    .pf-filter .form-group { flex: none; }
+
+    .pf-presets { flex-direction: column; margin-left: 0; }
 
     .pf-table td { padding: 0.7rem 0.5rem; }
 
