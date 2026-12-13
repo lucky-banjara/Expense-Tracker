@@ -175,10 +175,11 @@ def get_user_profile(user_id):
 
 
 # === BEGIN SECTION: summary-stats ===
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, start_date=None, end_date=None):
     """Return total_spent, transaction_count and top_category for a user.
 
-    A user with no expenses gets zeros and "—" as the top category.
+    A user with no matching expenses gets zeros and "—" as the top category.
+    Optional start_date and end_date (YYYY-MM-DD) are inclusive bounds.
     """
     conn = get_db()
     try:
@@ -188,19 +189,23 @@ def get_summary_stats(user_id):
                    COUNT(*) AS transaction_count
             FROM expenses
             WHERE user_id = ?
+              AND (? IS NULL OR date >= ?)
+              AND (? IS NULL OR date <= ?)
             """,
-            (user_id,),
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchone()
         top = conn.execute(
             """
             SELECT category
             FROM expenses
             WHERE user_id = ?
+              AND (? IS NULL OR date >= ?)
+              AND (? IS NULL OR date <= ?)
             GROUP BY category
             ORDER BY SUM(amount) DESC, category ASC
             LIMIT 1
             """,
-            (user_id,),
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchone()
     finally:
         conn.close()
@@ -217,17 +222,21 @@ def get_summary_stats(user_id):
 
 
 # === BEGIN SECTION: recent-transactions ===
-def get_recent_transactions(user_id, limit=10):
+def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     """Return the user's newest expenses, newest date first.
 
     Each item is a dict with date, description, category and amount.
+    Optional start_date and end_date (YYYY-MM-DD) are inclusive bounds.
     """
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?) "
+            "ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, start_date, start_date, end_date, end_date, limit),
         ).fetchall()
     finally:
         conn.close()
@@ -244,11 +253,12 @@ def get_recent_transactions(user_id, limit=10):
 
 
 # === BEGIN SECTION: category-breakdown ===
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, start_date=None, end_date=None):
     """Return per-category totals, largest first.
 
     Each item is a dict with name, amount and pct. pct values are integers
     that sum to 100; the largest category absorbs any rounding remainder.
+    Optional start_date and end_date (YYYY-MM-DD) are inclusive bounds.
     """
     conn = get_db()
     try:
@@ -257,10 +267,12 @@ def get_category_breakdown(user_id):
             SELECT category, SUM(amount) AS total
             FROM expenses
             WHERE user_id = ?
+              AND (? IS NULL OR date >= ?)
+              AND (? IS NULL OR date <= ?)
             GROUP BY category
             ORDER BY SUM(amount) DESC, category ASC
             """,
-            (user_id,),
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchall()
     finally:
         conn.close()

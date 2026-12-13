@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import date, timedelta
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -55,6 +56,50 @@ def _validate_registration(name, email, password, confirm_password):
     if password != confirm_password:
         return "Passwords do not match."
     return None
+
+
+def _validate_date_range(start_raw, end_raw):
+    """Return (start_date, end_date, error) for the profile date filter.
+
+    A bound is None when empty. Invalid input gives (None, None, message).
+    """
+    for value in (start_raw, end_raw):
+        if not value:
+            continue
+        # fromisoformat also accepts forms like 20260101, so compare back.
+        try:
+            valid = date.fromisoformat(value).isoformat() == value
+        except ValueError:
+            valid = False
+        if not valid:
+            return None, None, "Enter dates in YYYY-MM-DD format."
+    if start_raw and end_raw and start_raw > end_raw:
+        return None, None, "The From date must be on or before the To date."
+    return start_raw or None, end_raw or None, None
+
+
+def _date_presets(today):
+    """Return the quick ranges as dicts of label, start_date and end_date.
+
+    Each covers whole calendar months, ending with the current one.
+    """
+    next_month = (today.replace(day=1) + timedelta(days=32)).replace(day=1)
+    end_date = (next_month - timedelta(days=1)).isoformat()
+
+    presets = []
+    for label, months in (
+        ("This month", 1),
+        ("Last 3 months", 3),
+        ("Last 6 months", 6),
+    ):
+        # Count in months since year 0 so the range can cross into last year.
+        year, month = divmod(today.year * 12 + today.month - months, 12)
+        presets.append({
+            "label": label,
+            "start_date": date(year, month + 1, 1).isoformat(),
+            "end_date": end_date,
+        })
+    return presets
 
 
 def _is_logged_in():
@@ -140,13 +185,24 @@ def profile():
         return redirect(url_for("login"))
 
     user_id = session["user_id"]
+    start_raw = request.args.get("start_date", "")
+    end_raw = request.args.get("end_date", "")
+    start_date, end_date, error = _validate_date_range(start_raw, end_raw)
+    bounds = {"start_date": start_date, "end_date": end_date}
+
     return render_template(
         "profile.html",
         user=get_user_profile(user_id),
-        stats=get_summary_stats(user_id),
-        transactions=get_recent_transactions(user_id),
-        breakdown=get_category_breakdown(user_id),
-    )
+        stats=get_summary_stats(user_id, **bounds),
+        transactions=get_recent_transactions(user_id, **bounds),
+        breakdown=get_category_breakdown(user_id, **bounds),
+        error=error,
+        start_date=start_raw,
+        end_date=end_raw,
+        presets=_date_presets(date.today()),
+        filter_active=bool(start_date or end_date),
+        show_clear=bool(start_raw or end_raw),
+    ), 400 if error else 200
 
 
 # ------------------------------------------------------------------ #
