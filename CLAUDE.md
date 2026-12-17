@@ -19,7 +19,8 @@ spendly/
 │   ├── css/
 │   │   ├── style.css       # Global styles
 │   │   ├── landing.css     # Landing-page-only styles
-│   │   └── profile.css     # Profile-page-only styles
+│   │   ├── profile.css     # Profile-page-only styles
+│   │   └── add_expense.css # Add-expense-page-only styles
 │   └── js/
 │       └── main.js         # Vanilla JS only
 └── requirements.txt
@@ -100,7 +101,8 @@ pytest -s
 | `POST /login` | Implemented — verifies credentials, starts session, redirects to profile |
 | `GET /logout` | Implemented — clears session, redirects to landing |
 | `GET /profile` | Implemented — login required; renders `profile.html` with the user's real data from `database/db.py` (Step 5); optional `start_date` / `end_date` query parameters filter stats, transactions and breakdown (with This month / Last 3 months / Last 6 months shortcuts), invalid values return 400 (Step 6) |
-| `GET /expenses/add` | Stub — Step 7 |
+| `GET /expenses/add` | Implemented — login required; renders `add_expense.html` with today's date (Step 7) |
+| `POST /expenses/add` | Implemented — login required; validates, saves the expense, redirects to profile (Step 7) |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 

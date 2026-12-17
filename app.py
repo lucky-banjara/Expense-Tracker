@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 from datetime import date, timedelta
 
@@ -6,6 +7,8 @@ from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (
+    CATEGORIES,
+    create_expense,
     create_user,
     get_category_breakdown,
     get_recent_transactions,
@@ -58,24 +61,43 @@ def _validate_registration(name, email, password, confirm_password):
     return None
 
 
+def _is_iso_date(value):
+    """True if value is a real date written as YYYY-MM-DD."""
+    # fromisoformat also accepts forms like 20260101, so compare back.
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def _validate_date_range(start_raw, end_raw):
     """Return (start_date, end_date, error) for the profile date filter.
 
     A bound is None when empty. Invalid input gives (None, None, message).
     """
     for value in (start_raw, end_raw):
-        if not value:
-            continue
-        # fromisoformat also accepts forms like 20260101, so compare back.
-        try:
-            valid = date.fromisoformat(value).isoformat() == value
-        except ValueError:
-            valid = False
-        if not valid:
+        if value and not _is_iso_date(value):
             return None, None, "Enter dates in YYYY-MM-DD format."
     if start_raw and end_raw and start_raw > end_raw:
         return None, None, "The From date must be on or before the To date."
     return start_raw or None, end_raw or None, None
+
+
+def _validate_expense(amount, category, expense_date, description):
+    """Return an error message for invalid expense input, else None."""
+    if not amount:
+        return "Amount is required."
+    if not re.fullmatch(r"[0-9]+(\.[0-9]{1,2})?|\.[0-9]{1,2}", amount):
+        return "Enter the amount as a plain number with up to 2 decimals."
+    if not 0 < float(amount) <= 10_000_000:
+        return "Amount must be more than 0 and at most 10,000,000."
+    if category not in CATEGORIES:
+        return "Choose a category."
+    if not _is_iso_date(expense_date):
+        return "Enter a date in YYYY-MM-DD format."
+    if len(description) > 200:
+        return "Description must be at most 200 characters."
+    return None
 
 
 def _date_presets(today):
@@ -205,14 +227,48 @@ def profile():
     ), 400 if error else 200
 
 
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    if not _is_logged_in():
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        return render_template(
+            "add_expense.html",
+            categories=CATEGORIES,
+            expense_date=date.today().isoformat(),
+        )
+
+    amount = request.form.get("amount", "").strip()
+    category = request.form.get("category", "").strip()
+    expense_date = request.form.get("date", "").strip()
+    description = request.form.get("description", "").strip()
+
+    error = _validate_expense(amount, category, expense_date, description)
+    if error:
+        return render_template(
+            "add_expense.html",
+            categories=CATEGORIES,
+            error=error,
+            amount=amount,
+            category=category,
+            expense_date=expense_date,
+            description=description,
+        ), 400
+
+    create_expense(
+        session["user_id"],
+        float(amount),
+        category,
+        expense_date,
+        description or None,
+    )
+    return redirect(url_for("profile"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
 
 
 @app.route("/expenses/<int:id>/edit")
