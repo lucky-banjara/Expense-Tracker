@@ -83,7 +83,7 @@
                         {% for t in transactions %}
                         <tr>
                             <td class="pf-date">{{ t.date }}</td>
-                            <td>{{ t.description }}</td>
+                            <td>{{ t.description or "—" }}</td>
                             <td><span class="badge badge-{{ t.category|lower }}">{{ t.category }}</span></td>
                             <td class="pf-amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
                         </tr>
