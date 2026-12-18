@@ -103,7 +103,8 @@ pytest -s
 | `GET /profile` | Implemented — login required; renders `profile.html` with the user's real data from `database/db.py` (Step 5); optional `start_date` / `end_date` query parameters filter stats, transactions and breakdown (with This month / Last 3 months / Last 6 months shortcuts), invalid values return 400 (Step 6) |
 | `GET /expenses/add` | Implemented — login required; renders `add_expense.html` with today's date (Step 7) |
 | `POST /expenses/add` | Implemented — login required; validates, saves the expense, redirects to profile (Step 7) |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
+| `GET /expenses/<id>/edit` | Implemented — login required, owner only (others get 404); renders `edit_expense.html` with the stored values (Step 8) |
+| `POST /expenses/<id>/edit` | Implemented — login required, owner only; validates, updates the expense, redirects to profile (Step 8) |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**

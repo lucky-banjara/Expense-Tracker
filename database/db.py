@@ -173,6 +173,50 @@ def create_expense(user_id, amount, category, expense_date, description):
         conn.close()
 
 
+def get_expense(expense_id, user_id):
+    """Return this user's expense with this id, or None if there is none."""
+    # Larger ids cannot exist, and sqlite3 raises OverflowError on them.
+    if expense_id > 2**63 - 1:
+        return None
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def update_expense(
+    expense_id, user_id, amount, category, expense_date, description
+):
+    """Update this user's expense. Return True if a row changed.
+
+    description may be None.
+    """
+    conn = get_db()
+    try:
+        with conn:
+            cursor = conn.execute(
+                "UPDATE expenses "
+                "SET amount = ?, category = ?, date = ?, description = ? "
+                "WHERE id = ? AND user_id = ?",
+                (
+                    amount,
+                    category,
+                    expense_date,
+                    description,
+                    expense_id,
+                    user_id,
+                ),
+            )
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def get_user_profile(user_id):
     """Return the profile card data for a user, or None if there is none.
 
@@ -251,13 +295,13 @@ def get_summary_stats(user_id, start_date=None, end_date=None):
 def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     """Return the user's newest expenses, newest date first.
 
-    Each item is a dict with date, description, category and amount.
+    Each item is a dict with id, date, description, category and amount.
     Optional start_date and end_date (YYYY-MM-DD) are inclusive bounds.
     """
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ? "
             "AND (? IS NULL OR date >= ?) "
             "AND (? IS NULL OR date <= ?) "
@@ -268,10 +312,11 @@ def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
         conn.close()
     return [
         {
-            "date": row[0],
-            "description": row[1],
-            "category": row[2],
-            "amount": round(float(row[3]), 2),
+            "id": row["id"],
+            "date": row["date"],
+            "description": row["description"],
+            "category": row["category"],
+            "amount": round(float(row["amount"]), 2),
         }
         for row in rows
     ]
