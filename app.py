@@ -3,7 +3,7 @@ import re
 import sqlite3
 from datetime import date, timedelta
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (
@@ -11,6 +11,7 @@ from database.db import (
     create_expense,
     create_user,
     get_category_breakdown,
+    get_expense,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_email,
@@ -18,6 +19,7 @@ from database.db import (
     get_user_profile,
     init_db,
     seed_db,
+    update_expense,
 )
 
 app = Flask(__name__)
@@ -266,14 +268,61 @@ def add_expense():
     return redirect(url_for("profile"))
 
 
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    if not _is_logged_in():
+        return redirect(url_for("login"))
+
+    # Ownership comes first: other users' ids are 404 whatever was submitted.
+    expense = get_expense(id, session["user_id"])
+    if expense is None:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template(
+            "edit_expense.html",
+            categories=CATEGORIES,
+            expense_id=id,
+            amount=f"{expense['amount']:.2f}",
+            category=expense["category"],
+            expense_date=expense["date"],
+            description=expense["description"] or "",
+        )
+
+    amount = request.form.get("amount", "").strip()
+    category = request.form.get("category", "").strip()
+    expense_date = request.form.get("date", "").strip()
+    description = request.form.get("description", "").strip()
+
+    error = _validate_expense(amount, category, expense_date, description)
+    if error:
+        return render_template(
+            "edit_expense.html",
+            categories=CATEGORIES,
+            expense_id=id,
+            error=error,
+            amount=amount,
+            category=category,
+            expense_date=expense_date,
+            description=description,
+        ), 400
+
+    updated = update_expense(
+        id,
+        session["user_id"],
+        float(amount),
+        category,
+        expense_date,
+        description or None,
+    )
+    if not updated:
+        abort(404)
+    return redirect(url_for("profile"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")

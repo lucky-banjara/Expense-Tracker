@@ -97,8 +97,9 @@ def test_dict_shape_and_amount(client):
     assert len(result) == 1
     item = result[0]
     assert type(item) is dict
-    assert set(item) == {"date", "description", "category", "amount"}
+    assert set(item) == {"id", "date", "description", "category", "amount"}
     assert item == {
+        "id": 1,
         "date": "2026-01-01",
         "description": "snack",
         "category": "Food",

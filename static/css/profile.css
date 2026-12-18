@@ -151,6 +151,9 @@
     align-items: start;
 }
 
+/* lets the table scroll instead of widening the grid column */
+.pf-section { min-width: 0; }
+
 .pf-section-header {
     display: flex;
     align-items: center;
@@ -179,7 +182,11 @@
 
 /* --- Transactions table ------------------------------------------- */
 
-.pf-table-wrap { overflow-x: auto; }
+/* relative: keeps the hidden header text inside the scrolling area */
+.pf-table-wrap {
+    position: relative;
+    overflow-x: auto;
+}
 
 .pf-table {
     width: 100%;
@@ -226,6 +233,26 @@
 .pf-table td.pf-amount {
     color: var(--ink);
     font-weight: 500;
+}
+
+.pf-edit {
+    display: inline-block;
+    padding: 0.25rem 0;
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.pf-edit:hover,
+.pf-edit:focus-visible { text-decoration: underline; }
+
+.pf-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* --- Category breakdown ------------------------------------------- */
@@ -316,7 +343,7 @@
 
     .pf-presets { flex-direction: column; margin-left: 0; }
 
-    .pf-table td { padding: 0.7rem 0.5rem; }
+    .pf-table td { padding: 0.7rem 0.35rem; }
 
     .pf-section-header { flex-wrap: wrap; }
 }
