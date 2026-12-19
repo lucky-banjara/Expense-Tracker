@@ -235,7 +235,8 @@
     font-weight: 500;
 }
 
-.pf-edit {
+.pf-edit,
+.pf-delete {
     display: inline-block;
     padding: 0.25rem 0;
     color: var(--accent);
@@ -244,7 +245,16 @@
 }
 
 .pf-edit:hover,
-.pf-edit:focus-visible { text-decoration: underline; }
+.pf-edit:focus-visible,
+.pf-delete:hover,
+.pf-delete:focus-visible { text-decoration: underline; }
+
+.pf-delete { color: var(--danger); }
+
+.pf-actions {
+    display: flex;
+    gap: 0.75rem;
+}
 
 .pf-visually-hidden {
     position: absolute;
@@ -346,4 +356,6 @@
     .pf-table td { padding: 0.7rem 0.35rem; }
 
     .pf-section-header { flex-wrap: wrap; }
+
+    .pf-actions { flex-direction: column; align-items: flex-start; gap: 0; }
 }

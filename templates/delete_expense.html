@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Delete expense — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/add_expense.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/delete_expense.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section ae-section">
+    <div class="auth-container">
+
+        <div class="auth-header">
+            <h1 class="auth-title">Delete this expense?</h1>
+            <p class="auth-subtitle">This cannot be undone.</p>
+        </div>
+
+        <div class="auth-card">
+            <dl class="de-details">
+                <dt>Date</dt>
+                <dd>{{ expense.date }}</dd>
+                <dt>Category</dt>
+                <dd><span class="badge badge-{{ expense.category|lower }}">{{ expense.category }}</span></dd>
+                <dt>Amount</dt>
+                <dd>₹{{ "{:,.2f}".format(expense.amount) }}</dd>
+                <dt>Description</dt>
+                <dd>{{ expense.description or "—" }}</dd>
+            </dl>
+
+            <form method="post" action="{{ url_for('delete_expense', id=expense_id) }}">
+                <button type="submit" class="btn-submit de-danger">Delete expense</button>
+            </form>
+        </div>
+
+        <p class="ae-cancel">
+            <a href="{{ url_for('profile') }}" class="btn-ghost">Cancel</a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
