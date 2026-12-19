@@ -217,6 +217,23 @@ def update_expense(
         conn.close()
 
 
+def delete_expense(expense_id, user_id):
+    """Delete this user's expense. Return True if a row was deleted."""
+    # Larger ids cannot exist, and sqlite3 raises OverflowError on them.
+    if expense_id > 2**63 - 1:
+        return False
+    conn = get_db()
+    try:
+        with conn:
+            cursor = conn.execute(
+                "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+                (expense_id, user_id),
+            )
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def get_user_profile(user_id):
     """Return the profile card data for a user, or None if there is none.
 

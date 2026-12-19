@@ -20,7 +20,8 @@ spendly/
 │   │   ├── style.css       # Global styles
 │   │   ├── landing.css     # Landing-page-only styles
 │   │   ├── profile.css     # Profile-page-only styles
-│   │   └── add_expense.css # Add-expense-page-only styles
+│   │   ├── add_expense.css    # Expense form page styles
+│   │   └── delete_expense.css # Delete-confirmation-page-only styles
 │   └── js/
 │       └── main.js         # Vanilla JS only
 └── requirements.txt
@@ -105,7 +106,8 @@ pytest -s
 | `POST /expenses/add` | Implemented — login required; validates, saves the expense, redirects to profile (Step 7) |
 | `GET /expenses/<id>/edit` | Implemented — login required, owner only (others get 404); renders `edit_expense.html` with the stored values (Step 8) |
 | `POST /expenses/<id>/edit` | Implemented — login required, owner only; validates, updates the expense, redirects to profile (Step 8) |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+| `GET /expenses/<id>/delete` | Implemented — login required, owner only (others get 404); renders `delete_expense.html` to confirm, deletes nothing (Step 9) |
+| `POST /expenses/<id>/delete` | Implemented — login required, owner only; deletes the expense, redirects to profile (Step 9) |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 

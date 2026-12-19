@@ -88,8 +88,12 @@
                             <td><span class="badge badge-{{ t.category|lower }}">{{ t.category }}</span></td>
                             <td class="pf-amount">₹{{ "{:,.2f}".format(t.amount) }}</td>
                             <td>
-                                <a href="{{ url_for('edit_expense', id=t.id) }}" class="pf-edit"
-                                   aria-label="Edit {{ t.category }} expense of ₹{{ '{:,.2f}'.format(t.amount) }} on {{ t.date }}{% if t.description %}: {{ t.description }}{% endif %}">Edit</a>
+                                <div class="pf-actions">
+                                    <a href="{{ url_for('edit_expense', id=t.id) }}" class="pf-edit"
+                                       aria-label="Edit {{ t.category }} expense of ₹{{ '{:,.2f}'.format(t.amount) }} on {{ t.date }}{% if t.description %}: {{ t.description }}{% endif %}">Edit</a>
+                                    <a href="{{ url_for('delete_expense', id=t.id) }}" class="pf-delete"
+                                       aria-label="Delete {{ t.category }} expense of ₹{{ '{:,.2f}'.format(t.amount) }} on {{ t.date }}{% if t.description %}: {{ t.description }}{% endif %}">Delete</a>
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}

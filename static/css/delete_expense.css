@@ -1,0 +1,35 @@
+/* ------------------------------------------------------------------ */
+/* Delete expense confirmation page                                    */
+/* ------------------------------------------------------------------ */
+
+.de-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.de-details dt {
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+}
+
+/* long descriptions without spaces must wrap, not overflow */
+.de-details dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+}
+
+/* two classes, to outrank .btn-submit:hover in style.css */
+.btn-submit.de-danger {
+    background: var(--danger);
+    color: var(--paper);
+    border: 1px solid var(--danger);
+}
+
+.btn-submit.de-danger:hover,
+.btn-submit.de-danger:focus-visible {
+    background: var(--danger-light);
+    color: var(--danger);
+}
