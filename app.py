@@ -29,7 +29,9 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-insecure-key-change-me")
 
 with app.app_context():
     init_db()
-    seed_db()
+    # Set SEED_DEMO_USER=0 in production: the demo password is public.
+    if os.environ.get("SEED_DEMO_USER", "1") != "0":
+        seed_db()
 
 
 @app.context_processor

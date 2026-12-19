@@ -1,12 +1,17 @@
 """SQLite data layer for Spendly: connection, schema and development seed data."""
 
+import os
 import sqlite3
 from datetime import date, datetime
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
-DB_PATH = Path(__file__).resolve().parent.parent / "expense_tracker.db"
+# Set DATABASE_PATH in production to a file on persistent storage.
+DB_PATH = Path(
+    os.environ.get("DATABASE_PATH")
+    or Path(__file__).resolve().parent.parent / "expense_tracker.db"
+)
 
 CATEGORIES = (
     "Food",
